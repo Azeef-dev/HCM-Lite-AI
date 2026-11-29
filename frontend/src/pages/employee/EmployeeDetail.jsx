@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge, statusBadge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import EmployeePhotoUpload from "@/components/EmployeePhotoUpload";
 import { validateFreeText, validatePhone } from "@/lib/validators";
-import { ArrowLeft, Mail, Phone, MapPin, Building2, Briefcase, CalendarDays, Wallet, Pencil, Save, X } from "lucide-react";
+import { ArrowLeft, Mail, Phone, MapPin, Building2, Briefcase, CalendarDays, Wallet, Hash, Pencil, Save, X } from "lucide-react";
 
 export default function EmployeeDetail() {
     const { id } = useParams();
@@ -26,6 +27,7 @@ export default function EmployeeDetail() {
 
     const isHr = user?.role === "hr";
     const isOwn = employee && user?.employeeId === employee._id;
+    const canEdit = isHr || isOwn;
 
     function load() {
         setLoading(true);
@@ -58,9 +60,7 @@ export default function EmployeeDetail() {
         if (!validate()) return;
         setSaving(true);
         try {
-            const payload = isHr
-                ? { phone: form.phone || undefined, address: form.address || undefined }
-                : { phone: form.phone || undefined, address: form.address || undefined };
+            const payload = { phone: form.phone || undefined, address: form.address || undefined };
             await employeeApi.update(id, payload);
             toast.success("Employee updated");
             setEditing(false);
@@ -72,10 +72,15 @@ export default function EmployeeDetail() {
         }
     }
 
+    // When EmployeePhotoUpload finishes uploading, update local state instantly
+    // instead of waiting on a full reload — the photo on screen should change
+    // the moment Cloudinary + our backend confirm the new URL.
+    function handlePhotoUploaded(url) {
+        setEmployee((e) => (e ? { ...e, photoUrl: url } : e));
+    }
+
     if (loading) return <Skeleton className="h-96" />;
     if (!employee) return <p className="text-muted-foreground">Employee not found.</p>;
-
-    const canEdit = isHr || isOwn;
 
     return (
         <div className="max-w-3xl mx-auto space-y-6">
@@ -83,33 +88,57 @@ export default function EmployeeDetail() {
                 <ArrowLeft className="h-4 w-4" /> Back
             </Button>
 
-            <Card>
-                <CardContent className="p-6 flex flex-wrap items-center gap-4 justify-between">
-                    <div className="flex items-center gap-4">
-                        <div className="h-16 w-16 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xl font-bold">
-                            {employee.name?.charAt(0).toUpperCase()}
+            <Card className="overflow-hidden">
+                <div className="h-20 bg-linear-to-r from-primary/80 via-primary to-primary/70" />
+                <CardContent className="p-6 pt-0">
+                    <div className="flex flex-wrap items-end gap-4 -mt-10">
+                        <EmployeePhotoUpload
+                            employeeId={employee._id}
+                            currentPhotoUrl={employee.photoUrl}
+                            name={employee.name}
+                            onUploaded={handlePhotoUploaded}
+                            readOnly={!canEdit}
+                            size="h-24 w-24 ring-4 ring-background shadow-md"
+                        />
+                        <div className="flex-1 min-w-0 pb-1">
+                            <h1 className="text-xl font-bold truncate">{employee.name}</h1>
+                            <p className="text-sm text-muted-foreground">
+                                {employee.designation?.title || "—"} · {employee.department?.name || "—"}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                                <Badge variant={statusBadge(employee.status)}>{employee.status}</Badge>
+                                <Badge variant="muted" className="gap-1">
+                                    <Hash className="h-3 w-3" /> {employee.employeeCode}
+                                </Badge>
+                            </div>
                         </div>
-                        <div>
-                            <h1 className="text-xl font-bold">{employee.name}</h1>
-                            <p className="text-sm text-muted-foreground">{employee.designation?.title || "—"} · {employee.department?.name || "—"}</p>
-                            <div className="mt-1.5"><Badge variant={statusBadge(employee.status)}>{employee.status}</Badge></div>
+                        <div className="pb-1 shrink-0">
+                            {canEdit && !editing && (
+                                <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setEditing(true)}>
+                                    <Pencil className="h-3.5 w-3.5" /> Edit
+                                </Button>
+                            )}
+                            {editing && (
+                                <div className="flex gap-2">
+                                    <Button size="sm" className="gap-1.5" onClick={handleSave} disabled={saving}>
+                                        <Save className="h-3.5 w-3.5" /> {saving ? "Saving…" : "Save"}
+                                    </Button>
+                                    <Button
+                                        size="sm"
+                                        variant="outline"
+                                        className="gap-1.5"
+                                        onClick={() => {
+                                            setEditing(false);
+                                            setForm({ phone: employee.phone || "", address: employee.address || "" });
+                                            setErrors({});
+                                        }}
+                                    >
+                                        <X className="h-3.5 w-3.5" /> Cancel
+                                    </Button>
+                                </div>
+                            )}
                         </div>
                     </div>
-                    {canEdit && !editing && (
-                        <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setEditing(true)}>
-                            <Pencil className="h-3.5 w-3.5" /> Edit
-                        </Button>
-                    )}
-                    {editing && (
-                        <div className="flex gap-2">
-                            <Button size="sm" className="gap-1.5" onClick={handleSave} disabled={saving}>
-                                <Save className="h-3.5 w-3.5" /> {saving ? "Saving…" : "Save"}
-                            </Button>
-                            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => { setEditing(false); setForm({ phone: employee.phone || "", address: employee.address || "" }); }}>
-                                <X className="h-3.5 w-3.5" /> Cancel
-                            </Button>
-                        </div>
-                    )}
                 </CardContent>
             </Card>
 
@@ -145,7 +174,7 @@ export default function EmployeeDetail() {
                     <InfoRow icon={Building2} label="Department" value={employee.department?.name || "—"} />
                     <InfoRow icon={Briefcase} label="Designation" value={employee.designation?.title || "—"} />
                     <InfoRow icon={CalendarDays} label="Date of Joining" value={employee.dateOfJoining ? new Date(employee.dateOfJoining).toLocaleDateString() : "—"} />
-                    <InfoRow icon={CalendarDays} label="Employee Code" value={employee.employeeCode} />
+                    <InfoRow icon={Hash} label="Employee Code" value={employee.employeeCode} />
                 </CardContent>
             </Card>
 
