@@ -82,10 +82,10 @@ export default function EmployeeList() {
                 {isHr && (
                     <div className="flex gap-2">
                         <Button variant="outline" onClick={handleExport} disabled={exporting} className="gap-2">
-                            {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Export
+                            {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} Export
                         </Button>
                         <Button variant="outline" onClick={() => navigate(`${basePath}/import`)} className="gap-2">
-                            <Upload className="h-4 w-4" /> Import CSV
+                            <Download className="h-4 w-4" /> Import CSV
                         </Button>
                         <Button onClick={() => navigate(`${basePath}/new`)} className="gap-2">
                             <UserPlus className="h-4 w-4" /> Add Employee
