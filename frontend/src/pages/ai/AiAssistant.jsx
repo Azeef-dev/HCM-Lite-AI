@@ -60,8 +60,12 @@ export default function AiAssistant() {
 
         try {
             const res = await withTimeout(aiApi.chat(content), 15000);
+            // Backend's /api/ai/chat sends { answer: "..." } — check that FIRST.
+            // The other keys are kept as fallbacks only in case the shape
+            // changes later; without "answer" here, every successful reply was
+            // silently falling through to the hardcoded placeholder below.
             const reply =
-                res?.data?.reply ?? res?.reply ?? res?.data?.message ?? res?.message ?? "I could not generate a response.";
+                res?.answer ?? res?.data?.answer ?? res?.reply ?? res?.data?.reply ?? res?.data?.message ?? res?.message ?? "I could not generate a response.";
             setMessages((prev) => [...prev, { role: "assistant", content: reply, ts: Date.now() }]);
         } catch (err) {
             let fallback = "Something went wrong while contacting the AI assistant. Please try again.";
