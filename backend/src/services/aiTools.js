@@ -130,13 +130,6 @@ export const toolRegistry = {
     search_employees,
 };
 
-// Groq (and several other providers) validate generated tool-call arguments
-// strictly against this schema before the call even reaches our server. The
-// model often sends an explicit `null` for a param it's leaving unset rather
-// than omitting the key — plain `{ type: "string" }` rejects that outright
-// ("expected string, but got null"), which is exactly the 400 that was
-// surfacing as a 503 for the user. Declaring `type: ["string", "null"]` /
-// `["number", "null"]` is valid JSON Schema and fixes it at the source.
 export const toolDefinitions = [
     { type: "function", function: { name: "get_headcount", description: "Get active employee headcount, optionally by department id", parameters: { type: "object", properties: { department: { type: ["string", "null"], description: "Department id to filter by. Omit or null for all departments." } } } } },
     { type: "function", function: { name: "get_attendance_summary", description: "Attendance summary (present, late, rate) for a date, default today", parameters: { type: "object", properties: { date: { type: ["string", "null"], description: "Date as YYYY-MM-DD. Omit or null for today." } } } } },
