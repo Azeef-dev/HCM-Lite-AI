@@ -47,11 +47,6 @@ async function request(path, { method = "GET", body, headers = {}, isForm = fals
     return data;
 }
 
-// Authenticated file fetches — used for PDFs / CSV exports. A plain
-// <a href> or window.open() can't attach an Authorization header, which is
-// exactly what causes a "No token provided" error on those links. Instead we
-// fetch the file ourselves (with the header), turn the response into a
-// blob URL, then either open it or trigger a download.
 async function fetchAuthenticatedBlob(path) {
     const token = getToken();
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
