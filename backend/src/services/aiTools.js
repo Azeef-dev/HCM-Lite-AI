@@ -29,10 +29,15 @@ export const get_attendance_summary = async ({ date } = {}, ctx = {}) => {
     return { date: day, present, late, totalEmployees, attendanceRatePercent: Number(rate) };
 };
 
-export const get_late_comers = async ({ month, year, limit = 5 } = {}, ctx = {}) => {
+export const get_late_comers = async ({ month, year, limit } = {}, ctx = {}) => {
     const now = new Date();
     const m = month || now.getMonth() + 1;
     const y = year || now.getFullYear();
+    // Destructuring defaults (e.g. `limit = 5`) only kick in for `undefined`,
+    // NOT `null` — and the model sometimes sends an explicit null here.
+    // Without this, a null limit would become Number(null) = 0, and the
+    // query would silently return zero late-comers instead of the top 5.
+    const lim = limit == null ? 5 : Number(limit);
     const start = new Date(y, m - 1, 1);
     const end = new Date(y, m, 0, 23, 59, 59);
 
@@ -43,7 +48,7 @@ export const get_late_comers = async ({ month, year, limit = 5 } = {}, ctx = {})
         { $match: match },
         { $group: { _id: "$employee", count: { $sum: 1 } } },
         { $sort: { count: -1 } },
-        { $limit: Number(limit) },
+        { $limit: lim },
     ]);
     const employees = await Employee.find({ _id: { $in: agg.map((a) => a._id) } }).select("name employeeCode");
     return agg.map((a) => ({
@@ -125,12 +130,19 @@ export const toolRegistry = {
     search_employees,
 };
 
+// Groq (and several other providers) validate generated tool-call arguments
+// strictly against this schema before the call even reaches our server. The
+// model often sends an explicit `null` for a param it's leaving unset rather
+// than omitting the key — plain `{ type: "string" }` rejects that outright
+// ("expected string, but got null"), which is exactly the 400 that was
+// surfacing as a 503 for the user. Declaring `type: ["string", "null"]` /
+// `["number", "null"]` is valid JSON Schema and fixes it at the source.
 export const toolDefinitions = [
-    { type: "function", function: { name: "get_headcount", description: "Get active employee headcount, optionally by department id", parameters: { type: "object", properties: { department: { type: "string" } } } } },
-    { type: "function", function: { name: "get_attendance_summary", description: "Attendance summary (present, late, rate) for a date, default today", parameters: { type: "object", properties: { date: { type: "string" } } } } },
-    { type: "function", function: { name: "get_late_comers", description: "Top late-coming employees for a month", parameters: { type: "object", properties: { month: { type: "number" }, year: { type: "number" }, limit: { type: "number" } } } } },
-    { type: "function", function: { name: "get_leave_summary", description: "Approved leave summary for a month, optional department", parameters: { type: "object", properties: { department: { type: "string" }, month: { type: "number" }, year: { type: "number" } } } } },
+    { type: "function", function: { name: "get_headcount", description: "Get active employee headcount, optionally by department id", parameters: { type: "object", properties: { department: { type: ["string", "null"], description: "Department id to filter by. Omit or null for all departments." } } } } },
+    { type: "function", function: { name: "get_attendance_summary", description: "Attendance summary (present, late, rate) for a date, default today", parameters: { type: "object", properties: { date: { type: ["string", "null"], description: "Date as YYYY-MM-DD. Omit or null for today." } } } } },
+    { type: "function", function: { name: "get_late_comers", description: "Top late-coming employees for a month", parameters: { type: "object", properties: { month: { type: ["number", "null"] }, year: { type: ["number", "null"] }, limit: { type: ["number", "null"] } } } } },
+    { type: "function", function: { name: "get_leave_summary", description: "Approved leave summary for a month, optional department", parameters: { type: "object", properties: { department: { type: ["string", "null"] }, month: { type: ["number", "null"] }, year: { type: ["number", "null"] } } } } },
     { type: "function", function: { name: "get_my_leave_balance", description: "Logged-in employee's own leave balance", parameters: { type: "object", properties: {} } } },
-    { type: "function", function: { name: "get_payroll_summary", description: "Payroll run totals for a month (Admin/HR only)", parameters: { type: "object", properties: { month: { type: "number" }, year: { type: "number" } } } } },
-    { type: "function", function: { name: "search_employees", description: "Search employees by name/code/email (Admin/HR only)", parameters: { type: "object", properties: { query: { type: "string" }, department: { type: "string" } } } } },
+    { type: "function", function: { name: "get_payroll_summary", description: "Payroll run totals for a month (Admin/HR only)", parameters: { type: "object", properties: { month: { type: ["number", "null"] }, year: { type: ["number", "null"] } } } } },
+    { type: "function", function: { name: "search_employees", description: "Search employees by name/code/email (Admin/HR only)", parameters: { type: "object", properties: { query: { type: ["string", "null"] }, department: { type: ["string", "null"] } } } } },
 ];
