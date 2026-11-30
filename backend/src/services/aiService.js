@@ -69,6 +69,9 @@ export const runAssistant = async (userMessage, ctx) => {
                 let result;
                 try {
                     const args = call.function.arguments ? JSON.parse(call.function.arguments) : {};
+                    for (const key of Object.keys(args)) {
+                        if (args[key] === null) delete args[key];
+                    }
                     result = fn ? await fn(args, ctx) : { error: "Unknown tool" };
                     toolsUsed.push(call.function.name);
                 } catch (err) {
@@ -85,7 +88,7 @@ export const runAssistant = async (userMessage, ctx) => {
                 role: "user",
                 content: "Please answer my original question now, in plain text, using the data already returned above.",
             });
-            const retry = await callLLM(messages, []); // no tools this time — force a text answer
+            const retry = await callLLM(messages, []);
             const retryChoice = retry.choices?.[0]?.message;
             if (retryChoice?.content?.trim()) {
                 return { content: retryChoice.content, toolsUsed };
