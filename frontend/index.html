@@ -41,7 +41,6 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 32px;
       background: radial-gradient(circle at center, #faf5ff 0%, #f3e8ff 100%);
       font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
       transition: opacity 0.4s ease;
@@ -57,110 +56,91 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 40px 48px;
-      border-radius: 28px;
-      background: rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      padding: 44px 52px;
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       border: 1px solid rgba(168, 85, 247, 0.2);
       box-shadow: 0 25px 50px -12px rgba(124, 58, 237, 0.15),
-        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
 
     html.dark #hcm-boot .vip-card {
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.7);
       border: 1px solid rgba(168, 85, 247, 0.25);
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5),
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6),
         inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    /* 3D Glowing Cube Scene */
-    #hcm-boot .scene {
+    /* Modern Glowing Orb Loader */
+    #hcm-boot .loader-orbit {
       position: relative;
-      perspective: 800px;
+      width: 64px;
+      height: 64px;
       margin-bottom: 24px;
     }
 
-    #hcm-boot .scene::after {
-      content: "";
+    #hcm-boot .orbit-ring {
       position: absolute;
-      left: 50%;
-      bottom: -10px;
-      width: 60px;
-      height: 12px;
+      inset: 0;
       border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.6), transparent 75%);
-      filter: blur(4px);
-      animation: hcm-glow 2.5s ease-in-out infinite;
+      border: 3px solid transparent;
+      border-top-color: #7c3aed;
+      border-bottom-color: #c084fc;
+      animation: hcm-spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
     }
 
-    @keyframes hcm-glow {
-
-      0%,
-      100% {
-        opacity: 0.4;
-        transform: translateX(-50%) scale(0.8);
-      }
-
-      50% {
-        opacity: 0.9;
-        transform: translateX(-50%) scale(1.2);
-      }
-    }
-
-    #hcm-boot .cube {
-      position: relative;
-      width: 52px;
-      height: 52px;
-      transform-style: preserve-3d;
-      animation: hcm-spin 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-    }
-
-    #hcm-boot .face {
+    #hcm-boot .orbit-ring-inner {
       position: absolute;
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-      box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.3);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      inset: 8px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-left-color: #a855f7;
+      border-right-color: #e9d5ff;
+      animation: hcm-spin-reverse 0.9s cubic-bezier(0.5, 0, 0.5, 1) infinite;
     }
 
-    #hcm-boot .face.front {
-      transform: translateZ(26px);
-    }
-
-    #hcm-boot .face.back {
-      transform: rotateY(180deg) translateZ(26px);
-    }
-
-    #hcm-boot .face.right {
-      transform: rotateY(90deg) translateZ(26px);
-      background: linear-gradient(135deg, #7c3aed, #5b21b6);
-    }
-
-    #hcm-boot .face.left {
-      transform: rotateY(-90deg) translateZ(26px);
-      background: linear-gradient(135deg, #7c3aed, #5b21b6);
-    }
-
-    #hcm-boot .face.top {
-      transform: rotateX(90deg) translateZ(26px);
-      background: linear-gradient(135deg, #a78bfa, #7c3aed);
-    }
-
-    #hcm-boot .face.bottom {
-      transform: rotateX(-90deg) translateZ(26px);
-      background: linear-gradient(135deg, #a78bfa, #7c3aed);
+    #hcm-boot .orbit-core {
+      position: absolute;
+      inset: 22px;
+      background: linear-gradient(135deg, #7c3aed, #c084fc);
+      border-radius: 50%;
+      box-shadow: 0 0 16px rgba(124, 58, 237, 0.8);
+      animation: hcm-pulse 1.5s ease-in-out infinite;
     }
 
     @keyframes hcm-spin {
       0% {
-        transform: rotateX(-20deg) rotateY(0deg);
+        transform: rotate(0deg);
       }
 
       100% {
-        transform: rotateX(-20deg) rotateY(360deg);
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes hcm-spin-reverse {
+      0% {
+        transform: rotate(360deg);
+      }
+
+      100% {
+        transform: rotate(0deg);
+      }
+    }
+
+    @keyframes hcm-pulse {
+
+      0%,
+      100% {
+        transform: scale(0.85);
+        opacity: 0.7;
+      }
+
+      50% {
+        transform: scale(1.15);
+        opacity: 1;
       }
     }
 
@@ -178,7 +158,7 @@
       font-weight: 800;
       letter-spacing: -0.5px;
       background: linear-gradient(135deg, #7c3aed 0%, #c084fc 100%);
-      -webkit-background-clip: text;
+      background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
@@ -196,8 +176,8 @@
 
     /* Smooth VIP Progress Bar */
     #hcm-boot .bar-container {
-      margin-top: 18px;
-      width: 160px;
+      margin-top: 20px;
+      width: 140px;
       height: 4px;
       border-radius: 999px;
       background: rgba(124, 58, 237, 0.12);
@@ -234,15 +214,10 @@
 <body>
   <div id="hcm-boot">
     <div class="vip-card">
-      <div class="scene">
-        <div class="cube">
-          <div class="face front"></div>
-          <div class="face back"></div>
-          <div class="face right"></div>
-          <div class="face left"></div>
-          <div class="face top"></div>
-          <div class="face bottom"></div>
-        </div>
+      <div class="loader-orbit">
+        <div class="orbit-ring"></div>
+        <div class="orbit-ring-inner"></div>
+        <div class="orbit-core"></div>
       </div>
       <div class="brand">
         <span class="brand-name">HCM Lite AI</span>
