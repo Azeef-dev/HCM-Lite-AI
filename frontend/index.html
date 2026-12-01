@@ -21,9 +21,7 @@
     })();
   </script>
   <style>
-    /* Reset — Tailwind's preflight hasn't loaded yet at this point, so
-       without this, missing margin/height on html/body/#root could make
-       the fixed-position boot screen behave unpredictably on some browsers. */
+
     html,
     body {
       margin: 0;
@@ -148,10 +146,6 @@
       gap: 6px;
     }
 
-    /* Plain solid color instead of a background-clip:text gradient trick —
-       that trick is invisible with no visible fallback on any engine that
-       doesn't render it exactly right, which is almost certainly why the
-       brand name wasn't showing in your last screenshot. */
     #hcm-boot .brand-name {
       font-size: 17px;
       font-weight: 700;
