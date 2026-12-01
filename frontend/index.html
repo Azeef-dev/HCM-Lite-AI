@@ -21,7 +21,6 @@
     })();
   </script>
   <style>
-
     html,
     body {
       margin: 0;
@@ -195,25 +194,41 @@
 </head>
 
 <body>
-  <div id="root">
-    <div id="hcm-boot">
-      <div class="scene">
-        <div class="cube">
-          <div class="face front"></div>
-          <div class="face back"></div>
-          <div class="face right"></div>
-          <div class="face left"></div>
-          <div class="face top"></div>
-          <div class="face bottom"></div>
-        </div>
+  <!-- Loader ab #root ke bahar hai taake React mount hone se pehle dikhta rahe -->
+  <div id="hcm-boot">
+    <div class="scene">
+      <div class="cube">
+        <div class="face front"></div>
+        <div class="face back"></div>
+        <div class="face right"></div>
+        <div class="face left"></div>
+        <div class="face top"></div>
+        <div class="face bottom"></div>
       </div>
-      <div class="brand">
-        <span class="brand-name">HCM Lite</span>
-        <span class="brand-sub">Preparing your workspace</span>
-      </div>
-      <div class="bar"><span></span></div>
     </div>
+    <div class="brand">
+      <span class="brand-name">HCM Lite</span>
+      <span class="brand-sub">Preparing your workspace</span>
+    </div>
+    <div class="bar"><span></span></div>
   </div>
+
+  <div id="root"></div>
+
+  <script>
+
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        const boot = document.getElementById('hcm-boot');
+        if (boot) {
+          boot.style.transition = 'opacity 0.4s ease';
+          boot.style.opacity = '0';
+          setTimeout(() => boot.remove(), 400);
+        }
+      }, 500);
+    });
+  </script>
+
   <script type="module" src="/src/main.jsx"></script>
 </body>
 
