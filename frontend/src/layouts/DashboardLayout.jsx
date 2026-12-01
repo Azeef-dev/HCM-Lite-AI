@@ -37,6 +37,15 @@ export default function DashboardLayout({ navItems, roleLabel }) {
     const [mobileOpen, setMobileOpen] = useState(false);
 
     useEffect(() => {
+        const loader = document.getElementById('hcm-boot');
+        if (loader) {
+            loader.style.transition = 'opacity 0.3s ease';
+            loader.style.opacity = '0';
+            setTimeout(() => loader.remove(), 300);
+        }
+    }, []);
+
+    useEffect(() => {
         localStorage.setItem("hcm_sidebar_collapsed", String(collapsed));
     }, [collapsed]);
 
